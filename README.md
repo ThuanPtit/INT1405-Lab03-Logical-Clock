@@ -126,3 +126,25 @@ python deterministic_scenario.py
 | `UnicodeEncodeError` khi in tiếng Việt                        | Trong PowerShell: `chcp 65001` rồi chạy lại, hoặc `$env:PYTHONIOENCODING="utf-8"`             |
 | Chạy `deterministic_scenario.py` từ thư mục khác → import lỗi | Phải `cd` vào `lab3_clock_logic` trước                                                        |
 | Số dòng CONFLICT khác nhau mỗi lần                            | Bình thường — lịch chạy ngẫu nhiên; dùng `deterministic_scenario.py` để có minh chứng cố định |
+
+## 11. Kết quả thực thi và ảnh chụp màn hình
+
+Chương trình đã chạy thật trên máy (Python 3.11, Windows 11), ảnh chụp nằm trong `screenshots/`:
+
+| Ảnh | Chạy lệnh gì | Kết quả thấy trong ảnh | File sinh ra |
+| --- | --- | --- | --- |
+| `screenshots/lab3.png` | `python logical_clock_simulator.py` | Mô phỏng ngẫu nhiên 3 tiến trình P0, P1, P2: các dòng `LOCAL EVENT`, `SEND MSG`, `RECV MSG` kèm giá trị **Lamport** và **Vector**; các dòng phát hiện sự kiện đồng thời (`CONFLICT DETECTED` khi hai vector không so sánh được); kết thúc bằng `Kết thúc mô phỏng` | `trace_output.log` (log lần chạy, khi chạy lại có thể dùng `python logical_clock_simulator.py | Tee-Object trace_output.log`) |
+| `screenshots/chayTest.png` | `python deterministic_scenario.py` | Kịch bản cố định 21 sự kiện, kiểm tra 2 tính chất (tổng vector = tổng số sự kiện mỗi tiến trình; nhận diện đúng quan hệ nhân quả), 4 giai đoạn, kết quả cuối: Lamport và Vector trùng khớp; **Tổng 4 lần nhận tin, phát hiện 2 xung đột** (P1 nhận tin từ P0 và P2 khi hai nhánh chưa biết nhau; P0/P2 nhận tin sau đó đã quay lại quan hệ nhân quả); cuối cùng: **"Tất cả assert đều đúng. Kết quả lặp lại được mỗi lần chạy."** và **"Đã ghi toàn bộ log vào deterministic_output.log"** | `deterministic_output.log` |
+
+- `trace_output.log`: log của lần chạy mô phỏng ngẫu nhiên.
+- `deterministic_output.log`: log kịch bản cố định (dùng làm minh chứng lặp lại được).
+
+## 12. Dữ liệu mẫu, file sinh ra và kết quả kiểm tra
+
+Đã chạy lại khi hoàn thiện: `python deterministic_scenario.py` → **"Tất cả assert đều đúng"**. `python logical_clock_simulator.py` đã chạy trước đó (log trong `trace_output.log`, ảnh `screenshots/lab3.png`).
+
+| File | Dữ liệu mẫu | Sinh ra khi chạy | Có trên GitHub |
+| --- | --- | --- | --- |
+| `logical_clock_simulator.py` | Không có dữ liệu cố định: mỗi lần chạy sinh **ngẫu nhiên** các sự kiện LOCAL / SEND / RECV của 3 tiến trình P0, P1, P2 rồi in Lamport + Vector | `trace_output.log` (log lần chạy — redirect/Tee khi chạy) | Có |
+| `deterministic_scenario.py` | **Kịch bản cố định 21 sự kiện** giữa P0, P1, P2 (có 4 lần nhận tin, 2 lần nhận gây xung đột) để kết quả lặp lại được mọi lần chạy; có các `assert` kiểm 2 tính chất của vector clock | Tự ghi `deterministic_output.log` | Có |
+| `trace_output.log`, `deterministic_output.log` | — | Log lần chạy mô phỏng ngẫu nhiên & log kịch bản cố định | Có |
